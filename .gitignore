@@ -1,0 +1,24 @@
+# Compiled executables and object files
+*.exe
+*.out
+*.obj
+*.o
+*.pdb
+*.ilk
+
+# Visual Studio / VS Code workspace files
+.vs/
+.vscode/
+*.sln
+*.vcxproj*
+*.user
+*.suo
+*.db
+*.ipch
+
+# Archives and temporary files
+*.zip
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
