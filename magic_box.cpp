@@ -14,6 +14,7 @@ int main() {
             cout << "Invalid input. You must enter a number." << endl;
             continue;                
         }
+
         if (n % 2 == 0 || n <= 0) {
             cout << "Invalid input. Please enter a positive odd integer." << endl;
         } 
@@ -24,17 +25,19 @@ int main() {
 
     int row = 1;
     int col = (n + 1) / 2;
-
+    
     COORD coord; 
-    coord.X = col * 5;
-    coord.Y = row * 2;
-    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
-    // Print the first number
-    cout << 1; 
 
-    // Loop for the rest of the numbers
-    for (int num = 2; num <= n * n; num++) {
-        if ((num - 1) % n == 0) {
+    for (int num = 1; num <= n * n; num++) {
+        
+        coord.X = col * 5;
+        coord.Y = row * 2;
+        SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+        
+        cout << num;
+
+        // Corrected check: trigger only on multiples of n
+        if (num % n == 0) {
             row = row + 1;
             if (row > n) {
                 row = 1;
@@ -49,14 +52,15 @@ int main() {
                 col = n;
             }
         }
-        
-        coord.X = col * 5;
-        coord.Y = row * 2;
-        SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
-        cout << num;
     }
 
+    coord.X = 1;
+    coord.Y = n * 2 + 2;
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+    
     cin.ignore(1000, '\n'); 
+    cout << "Press Enter to exit...";
     cin.get();
+    
     return 0;
 }
