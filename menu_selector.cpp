@@ -87,6 +87,19 @@ int main() {
             coord.Y = selected + 10;
             SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
             cout << "Pressed";
+            
+            // Wait specifically for the backspace key or Esc key to be pressed before continuing
+            while (true) {
+                if (_getch() == 8 || _getch() == 27) { // Backspace or Esc key
+                    break;
+                }
+            }
+            
+            // Erase "Pressed"
+            coord.X = 25;
+            coord.Y = selected + 10;
+            SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+            cout << "         "; 
         }
     }    
     return 0;
