@@ -1,4 +1,5 @@
 #include <iostream>
+#include <windows.h> 
 using namespace std;
 
 int main() {
@@ -7,14 +8,12 @@ int main() {
     while (true) { 
         cout << "Enter a positive odd integer: ";
         cin >> n;
-        
         if (cin.fail()) {
             cin.clear();             
             cin.ignore(1000, '\n');  
             cout << "Invalid input. You must enter a number." << endl;
             continue;                
         }
-
         if (n % 2 == 0 || n <= 0) {
             cout << "Invalid input. Please enter a positive odd integer." << endl;
         } 
@@ -23,24 +22,41 @@ int main() {
         }
     }
 
-    // Print the magic box row by row
-    for (int row = 1; row <= n; row++) {
-        for (int col = 1; col <= n; col++) {
-            
-            // Mathematical formula to find the exact number for this row and col
-            int term1 = (row + col - 1 + n / 2) % n;
-            int term2 = (row + 2 * col - 2) % n;
-            int num = n * term1 + term2 + 1;
-            
-            // Print the number and use a tab character (\t) to space the columns nicely
-            cout << num << "\t";
+    int row = 1;
+    int col = (n + 1) / 2;
+
+    COORD coord; 
+    coord.X = col * 5;
+    coord.Y = row * 2;
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+    // Print the first number
+    cout << 1; 
+
+    // Loop for the rest of the numbers
+    for (int num = 2; num <= n * n; num++) {
+        if ((num - 1) % n == 0) {
+            row = row + 1;
+            if (row > n) {
+                row = 1;
+            }
+        } else {
+            row = row - 1;
+            if (row < 1) {
+                row = n;
+            }
+            col = col - 1;
+            if (col < 1) {
+                col = n;
+            }
         }
-        cout << endl << endl; // Move to the next line for the next row
+        
+        coord.X = col * 5;
+        coord.Y = row * 2;
+        SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+        cout << num;
     }
 
     cin.ignore(1000, '\n'); 
-    cout << "Press Enter to exit...";
     cin.get();
-    
     return 0;
 }
