@@ -6,7 +6,11 @@
 #include <windows.h>
 using namespace std;
 
-char s[11] = {0}; // Buffer for up to 10 characters + null terminator
+struct Line {
+    char *str; // Dynamic buffer for up to 'nc' characters + '\0'
+    int len;   // Current number of typed characters
+    int size;  // Max length chosen by the user
+};
 
 void gotoxy(int x, int y) {
     COORD coord;
@@ -16,44 +20,53 @@ void gotoxy(int x, int y) {
 }
 
 int main() {
-    gotoxy(13, 11);
-    cout << "Enter string of 10 elements only letters and numbers: ";
-    
-    int i = 0;   // Current cursor/array index position (0 to 10)
-    int len = 0; // Total number of valid characters currently typed
-    
-    while (true) {
-        // Keep the cursor positioned at the active typing index
-        gotoxy(13 + i, 12);
-        int ch = _getch(); // Read as int to safely catch special codes
+    int nc = 0;
+    gotoxy(13, 10);
+    cout << "Enter the number of characters you want to type: ";
+    cin >> nc;
 
-        if (ch == 224 || ch == 0) { // Extended keys prefix
+    if (cin.fail() || nc <= 0) {
+        gotoxy(13, 11);
+        cout << "Please enter a positive number." << endl;
+        return 1;
+    }
+
+    Line line;
+    line.str = new char[nc + 1];
+    line.len = 0;
+    line.size = nc;
+    line.str[0] = '\0';
+
+    gotoxy(13, 11);
+    cout << "Enter string of " << line.size << " elements only letters and numbers: ";
+
+    int i = 0; // Current cursor index
+
+    while (true) {
+        gotoxy(13 + i, 12);
+        int ch = _getch();
+
+        if (ch == 224 || ch == 0) { // Extended keys
             int ext_key = _getch();
             if (ext_key == 75) { // Left arrow
-                if (i > 0) {
-                    i--;
-                }
+                if (i > 0) i--;
             }
             else if (ext_key == 77) { // Right arrow
-                if (i < len) {
-                    i++;
-                }
+                if (i < line.len) i++;
             }
             else if (ext_key == 83) { // Delete key
-                if (i < len) {
-                    // Shift all characters to the left starting from index i
-                    for (int j = i; j < len - 1; j++) {
-                        s[j] = s[j + 1];
+                if (i < line.len) {
+                    for (int j = i; j < line.len - 1; j++) {
+                        line.str[j] = line.str[j + 1];
                     }
-                    len--;
-                    s[len] = '\0';
-                    
-                    // Redraw the line cleanly on the screen
+                    line.len--;
+                    line.str[line.len] = '\0';
+
                     gotoxy(13, 12);
-                    cout << "          "; // Clear the 10-slot area
+                    cout << "\r\x1b[2K" << std::flush;
                     gotoxy(13, 12);
-                    for (int k = 0; k < len; k++) {
-                        cout << s[k];
+                    for (int k = 0; k < line.len; k++) {
+                        cout << line.str[k];
                     }
                 }
             }
@@ -61,66 +74,64 @@ int main() {
                 i = 0;
             }
             else if (ext_key == 79) { // End key
-                i = len;
+                i = line.len;
             }
-            continue; // Skip the rest of the loop
+            continue;
         }
         else if (ch == 27) { // Escape key
             gotoxy(13, 13);
             cout << "\nExiting input...\n";
+            delete[] line.str;
             return 0;
         }
         else if (ch == 13) { // Enter key
-            s[len] = '\0'; // Null-terminate the string at the current length
-            gotoxy(13, 13); // Move to a separate line below
-            cout << "\nTyped string: " << s << endl;
+            line.str[line.len] = '\0';
+            gotoxy(13, 13);
+            cout << "\nTyped string: " << line.str << endl;
             cout << "Press any key to exit...";
-            _getch(); // Wait for user input before closing
-            break; // Stop editing
+            _getch();
+            break;
         }
         else if (ch == 8) { // Backspace key
             if (i > 0) {
-                // Shift all characters to the left starting from index i-1
-                for (int j = i - 1; j < len - 1; j++) {
-                    s[j] = s[j + 1];
+                for (int j = i - 1; j < line.len - 1; j++) {
+                    line.str[j] = line.str[j + 1];
                 }
-                len--;
+                line.len--;
                 i--;
-                s[len] = '\0';
-                
-                // Redraw the line cleanly on the screen
+                line.str[line.len] = '\0';
+
                 gotoxy(13, 12);
-                cout << "          "; // Clear the 10-slot area
+                cout << "\r\x1b[2K" << std::flush;
                 gotoxy(13, 12);
-                for (int k = 0; k < len; k++) {
-                    cout << s[k];
+                for (int k = 0; k < line.len; k++) {
+                    cout << line.str[k];
                 }
             }
         }
         else if (isalnum(ch)) { // Letters and numbers only
-            if (len < 10) {
-                // If we are inserting in the middle, shift characters to the right
-                if (i < len) {
-                    for (int j = len; j > i; j--) {
-                        s[j] = s[j - 1];
+            if (line.len < line.size) {
+                if (i < line.len) {
+                    for (int j = line.len; j > i; j--) {
+                        line.str[j] = line.str[j - 1];
                     }
-                    len++;
-                } else {
-                    len++;
                 }
-                s[i] = ch;
-                
-                // Redraw the line to reflect insertion/updates
+                line.len++;
+                line.str[i] = static_cast<char>(ch);
+                line.str[line.len] = '\0';
+
                 gotoxy(13, 12);
-                for (int k = 0; k < len; k++) {
-                    cout << s[k];
+                for (int k = 0; k < line.len; k++) {
+                    cout << line.str[k];
                 }
-                
-                if (i < 10) {
+
+                if (i < line.size) {
                     i++;
                 }
             }
         }
     }
+
+    delete[] line.str;
     return 0;
 }
